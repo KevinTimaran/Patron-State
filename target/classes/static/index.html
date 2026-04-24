@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Tickets de Soporte - Patrón State</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="shell">
+    <section class="page-header">
+        <div>
+            <p class="eyebrow">Smart Support</p>
+            <h1>Sistema de Tickets de Soporte - Patrón State</h1>
+        </div>
+        <span class="badge">Demo universitario</span>
+    </section>
+
+    <section class="form-section" aria-labelledby="create-ticket-title">
+        <h2 id="create-ticket-title">Crear ticket</h2>
+        <form id="ticket-form" class="ticket-form">
+            <label>
+                Título
+                <input id="title" name="title" type="text" placeholder="Ej. Error al iniciar sesión" required>
+            </label>
+            <label>
+                Descripción
+                <textarea id="description" name="description" rows="3" placeholder="Describe el problema" required></textarea>
+            </label>
+            <label>
+                Solicitante
+                <input id="requesterName" name="requesterName" type="text" placeholder="Nombre del solicitante" required>
+            </label>
+            <button type="submit">Crear ticket</button>
+        </form>
+    </section>
+
+    <p id="message" class="message" role="status"></p>
+
+    <section class="tickets-section" aria-labelledby="tickets-title">
+        <div class="section-title">
+            <h2 id="tickets-title">Tickets registrados</h2>
+            <button id="refresh-button" class="secondary-button" type="button">Actualizar</button>
+        </div>
+        <div id="tickets" class="tickets-grid"></div>
+    </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
