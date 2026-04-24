@@ -13,6 +13,8 @@ public class SupportTicket {
     private String pauseReason;
     private TicketStatus status;
     private TicketState state;
+    private boolean deleted;
+    private TicketStatus previousStatusBeforeDelete;
 
     public SupportTicket(Long id, String title, String description, String requesterName) {
         this.id = id;
@@ -114,5 +116,21 @@ public class SupportTicket {
 
     public TicketState getState() {
         return state;
+    }
+
+    public boolean isDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
+    }
+
+    public TicketStatus getPreviousStatusBeforeDelete() {
+        return previousStatusBeforeDelete;
+    }
+
+    public void setPreviousStatusBeforeDelete(TicketStatus previousStatusBeforeDelete) {
+        this.previousStatusBeforeDelete = previousStatusBeforeDelete;
     }
 }

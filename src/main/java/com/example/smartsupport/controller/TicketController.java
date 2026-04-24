@@ -10,6 +10,7 @@ import com.example.smartsupport.service.TicketService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -33,6 +34,15 @@ public class TicketController {
     @GetMapping
     public List<TicketResponse> getAllTickets() {
         return ticketService.getAllTickets()
+                .stream()
+                .sorted(Comparator.comparing(SupportTicket::getId))
+                .map(TicketResponse::new)
+                .toList();
+    }
+
+    @GetMapping("/trash")
+    public List<TicketResponse> getDeletedTickets() {
+        return ticketService.getDeletedTickets()
                 .stream()
                 .sorted(Comparator.comparing(SupportTicket::getId))
                 .map(TicketResponse::new)
@@ -89,6 +99,22 @@ public class TicketController {
     @PostMapping("/{id}/cancel")
     public ActionResponse cancel(@PathVariable Long id) {
         return response("Ticket cancelado correctamente.", ticketService.cancel(id));
+    }
+
+    @PostMapping("/{id}/trash")
+    public ActionResponse sendToTrash(@PathVariable Long id) {
+        return response("Ticket enviado a la papelera correctamente.", ticketService.sendToTrash(id));
+    }
+
+    @PostMapping("/{id}/restore")
+    public ActionResponse restore(@PathVariable Long id) {
+        return response("Ticket restaurado correctamente.", ticketService.restore(id));
+    }
+
+    @DeleteMapping("/{id}")
+    public ActionResponse deletePermanently(@PathVariable Long id) {
+        ticketService.deletePermanently(id);
+        return new ActionResponse("Ticket eliminado definitivamente.");
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

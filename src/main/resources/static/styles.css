@@ -171,6 +171,10 @@ button:hover {
     gap: 18px;
 }
 
+.trash-section {
+    margin-top: 32px;
+}
+
 .ticket-card {
     display: grid;
     gap: 14px;
@@ -236,6 +240,10 @@ button:hover {
 
 .actions .warning {
     background: var(--warning);
+}
+
+.trash-card {
+    background: #fbfcfe;
 }
 
 .state-message {
