@@ -1,7 +1,6 @@
 const apiUrl = "/api/tickets";
 const form = document.querySelector("#ticket-form");
 const ticketsContainer = document.querySelector("#tickets");
-const trashContainer = document.querySelector("#trash");
 const message = document.querySelector("#message");
 const refreshButton = document.querySelector("#refresh-button");
 const titleInput = document.querySelector("#title");
@@ -54,17 +53,12 @@ form.addEventListener("submit", async (event) => {
 refreshButton.addEventListener("click", loadData);
 
 async function loadData() {
-    const [ticketsResult, trashResult] = await Promise.all([
-        request(apiUrl),
-        request(`${apiUrl}/trash`)
-    ]);
-
-    if (!ticketsResult.ok || !trashResult.ok) {
+    const ticketsResult = await request(apiUrl);
+    if (!ticketsResult.ok) {
         return;
     }
 
     renderTickets(ticketsResult.data);
-    renderTrash(trashResult.data);
 }
 
 function renderTickets(tickets) {
@@ -117,52 +111,6 @@ function renderTickets(tickets) {
     });
 }
 
-function renderTrash(tickets) {
-    trashContainer.innerHTML = "";
-
-    if (tickets.length === 0) {
-        trashContainer.innerHTML = '<div class="empty">La papelera está vacía.</div>';
-        return;
-    }
-
-    tickets.forEach((ticket) => {
-        const card = document.createElement("article");
-        card.className = "ticket-card trash-card";
-        card.innerHTML = `
-            <header>
-                <div>
-                    <span class="ticket-id">#${ticket.id}</span>
-                    <h3>${escapeHtml(ticket.title)}</h3>
-                </div>
-                <span class="status">${escapeHtml(ticket.previousStatusLabel || ticket.statusLabel)}</span>
-            </header>
-            <p>${escapeHtml(ticket.description)}</p>
-            <div class="details">
-                <span><strong>Solicitante:</strong> ${escapeHtml(ticket.requesterName)}</span>
-                <span><strong>Técnico:</strong> ${escapeHtml(ticket.technicianName || "Sin asignar")}</span>
-                <span><strong>Estado anterior:</strong> ${escapeHtml(ticket.previousStatusLabel || ticket.statusLabel)}</span>
-            </div>
-            <div class="actions"></div>
-        `;
-
-        const actionBox = card.querySelector(".actions");
-        actionBox.appendChild(createTrashButton("Restaurar", () => restoreTicket(ticket.id)));
-        actionBox.appendChild(createTrashButton("Eliminar definitivamente", () => deleteTicket(ticket.id), "danger"));
-        trashContainer.appendChild(card);
-    });
-}
-
-function createTrashButton(label, handler, className) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = label;
-    if (className) {
-        button.classList.add(className);
-    }
-    button.addEventListener("click", handler);
-    return button;
-}
-
 function getAvailableActions(status) {
     const actionKeys = actionsByStatus[status] || [];
     return actions.filter((action) => actionKeys.includes(action.key));
@@ -188,27 +136,6 @@ async function runAction(ticketId, action) {
     }
 
     const result = await request(`${apiUrl}/${ticketId}/${action.endpoint}`, options);
-    if (result.ok) {
-        showMessage(result.data.message, "success");
-        await loadData();
-    }
-}
-
-async function restoreTicket(ticketId) {
-    const result = await request(`${apiUrl}/${ticketId}/restore`, { method: "POST" });
-    if (result.ok) {
-        showMessage(result.data.message, "success");
-        await loadData();
-    }
-}
-
-async function deleteTicket(ticketId) {
-    const confirmed = confirm("¿Deseas eliminar definitivamente este ticket? Esta acción no se puede deshacer.");
-    if (!confirmed) {
-        return;
-    }
-
-    const result = await request(`${apiUrl}/${ticketId}`, { method: "DELETE" });
     if (result.ok) {
         showMessage(result.data.message, "success");
         await loadData();

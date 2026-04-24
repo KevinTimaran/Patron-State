@@ -32,11 +32,36 @@ Las operaciones como `assignTechnician`, `pause` o `close` no preguntan por el e
 
 Cada transición válida aparece en la clase del estado que la permite. Por ejemplo, `OpenState` permite pasar a `AssignedState` al asignar técnico y a `CancelledState` al cancelar. Las transiciones inválidas lanzan `IllegalStateException`.
 
-## Papelera
+## Papelera y patrón State
 
-La papelera se implementa como borrado lógico con el campo `deleted`, no como un estado de negocio. Por eso `TicketStatus` conserva únicamente los estados del flujo principal: `OPEN`, `ASSIGNED`, `IN_PROGRESS`, `ON_HOLD`, `RESOLVED`, `CLOSED` y `CANCELLED`.
+La papelera no forma parte del patrón State porque no representa una etapa del ciclo de vida de negocio del ticket. El patrón State controla únicamente cómo evoluciona un ticket dentro del proceso de soporte: `OPEN`, `ASSIGNED`, `IN_PROGRESS`, `ON_HOLD`, `RESOLVED`, `CLOSED` y `CANCELLED`.
 
-Solo los tickets `CLOSED` o `CANCELLED` pueden enviarse a la papelera. Desde allí se pueden restaurar o eliminar definitivamente del repositorio en memoria.
+El campo `deleted` se usa solo como borrado lógico para administración y UI. Su responsabilidad es separar tickets visibles de tickets enviados a la papelera, sin introducir un estado de negocio artificial como `TRASHED`. Esto evita mezclar reglas de interfaz o mantenimiento con reglas del flujo de soporte.
+
+Solo los tickets `CLOSED` o `CANCELLED` pueden enviarse a la papelera. Una vez allí, pueden restaurarse o eliminarse definitivamente del repositorio en memoria.
+
+## Principios de diseño demostrados
+
+`SRP`:
+
+- `SupportTicket` actúa como contexto del patrón State y conserva los datos del ticket.
+- Cada clase concreta de estado define transiciones válidas e inválidas para un único estado.
+- La lógica de papelera se mantiene fuera del ciclo de vida de negocio y se limita al borrado lógico.
+
+`OCP`:
+
+- Las reglas de transición se extienden mediante nuevas clases de estado o cambios localizados en estados concretos.
+- No es necesario modificar grandes estructuras condicionales en `SupportTicket` para cambiar el comportamiento del ticket.
+
+Eliminación de condicionales complejos:
+
+- Las acciones de negocio se resuelven por polimorfismo a través de `TicketState`.
+- Las transiciones inválidas lanzan `IllegalStateException` con mensajes claros en español desde la clase de estado correspondiente.
+
+Transiciones explícitas:
+
+- Cada estado hace visibles sus transiciones válidas al invocar `ticket.changeState(...)`.
+- Los estados terminales `ClosedState` y `CancelledState` bloquean transiciones normales del negocio.
 
 ## Ejecutar el proyecto
 
@@ -55,6 +80,12 @@ Luego abre:
 
 ```text
 http://localhost:8080
+```
+
+La papelera queda disponible en:
+
+```text
+http://localhost:8080/trash.html
 ```
 
 ## Endpoints principales

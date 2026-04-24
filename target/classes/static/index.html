@@ -40,16 +40,12 @@
     <section class="tickets-section" aria-labelledby="tickets-title">
         <div class="section-title">
             <h2 id="tickets-title">Tickets registrados</h2>
-            <button id="refresh-button" class="secondary-button" type="button">Actualizar</button>
+            <div class="section-actions">
+                <a class="secondary-link" href="/trash.html">Ver papelera</a>
+                <button id="refresh-button" class="secondary-button" type="button">Actualizar</button>
+            </div>
         </div>
         <div id="tickets" class="tickets-grid"></div>
-    </section>
-
-    <section class="tickets-section trash-section" aria-labelledby="trash-title">
-        <div class="section-title">
-            <h2 id="trash-title">Papelera</h2>
-        </div>
-        <div id="trash" class="tickets-grid"></div>
     </section>
 </main>
 <script src="app.js"></script>

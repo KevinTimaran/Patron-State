@@ -122,8 +122,7 @@ public class TicketService {
             throw new IllegalStateException("Solo los tickets cerrados o cancelados se pueden enviar a la papelera.");
         }
 
-        ticket.setPreviousStatusBeforeDelete(ticket.getStatus());
-        ticket.setDeleted(true);
+        ticket.moveToTrash();
         return ticket;
     }
 
@@ -133,7 +132,7 @@ public class TicketService {
             throw new IllegalStateException("El ticket no está en la papelera.");
         }
 
-        ticket.setDeleted(false);
+        ticket.restoreFromTrash();
         return ticket;
     }
 

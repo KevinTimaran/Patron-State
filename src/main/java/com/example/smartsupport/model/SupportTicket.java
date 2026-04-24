@@ -133,4 +133,14 @@ public class SupportTicket {
     public void setPreviousStatusBeforeDelete(TicketStatus previousStatusBeforeDelete) {
         this.previousStatusBeforeDelete = previousStatusBeforeDelete;
     }
+
+    public void moveToTrash() {
+        this.previousStatusBeforeDelete = status;
+        this.deleted = true;
+    }
+
+    public void restoreFromTrash() {
+        this.deleted = false;
+        this.previousStatusBeforeDelete = null;
+    }
 }
